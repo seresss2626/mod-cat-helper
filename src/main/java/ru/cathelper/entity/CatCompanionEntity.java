@@ -135,13 +135,13 @@ public final class CatCompanionEntity extends PathfinderMob {
     @Override
     protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("CatHelperName")) this.setCompanionName(tag.getStringOr("CatHelperName", DEFAULT_NAME));
-        if (tag.contains("CatHelperPersonality")) this.setPersonality(tag.getStringOr("CatHelperPersonality", "curious"));
+        this.setCompanionName(tag.getStringOr("CatHelperName", DEFAULT_NAME));
+        this.setPersonality(tag.getStringOr("CatHelperPersonality", "curious"));
         this.friendship = Math.max(0, Math.min(1000, tag.getIntOr("CatHelperFriendship", 0)));
         this.hunger = Math.max(0, Math.min(100, tag.getIntOr("CatHelperHunger", 100)));
         this.experience = Math.max(0, tag.getIntOr("CatHelperExperience", 0));
         this.level = Math.max(1, Math.min(100, tag.getIntOr("CatHelperLevel", 1)));
-        if (tag.contains("CatHelperCommand")) this.setCommand(tag.getStringOr("CatHelperCommand", "follow"));
+        this.setCommand(tag.getStringOr("CatHelperCommand", "follow"));
     }
 
     private static final class FollowNearbyPlayerGoal extends Goal {
