@@ -2,6 +2,7 @@ package ru.cathelper.entity;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -20,7 +21,7 @@ public final class CatCompanionEntity extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return PathfinderMob.createMobAttributes()
+        return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 24.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
@@ -52,7 +53,7 @@ public final class CatCompanionEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (this.companion.isOrderedToSit() || this.companion.isPassenger()) {
+            if (this.companion.isPassenger()) {
                 return false;
             }
             this.target = this.companion.level().getNearestPlayer(this.companion, 12.0D);
@@ -63,7 +64,6 @@ public final class CatCompanionEntity extends PathfinderMob {
         public boolean canContinueToUse() {
             return this.target != null
                     && this.target.isAlive()
-                    && !this.companion.isOrderedToSit()
                     && this.companion.distanceToSqr(this.target) > 4.0D
                     && this.companion.distanceToSqr(this.target) < 400.0D;
         }
