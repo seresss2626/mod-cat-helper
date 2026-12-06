@@ -22,11 +22,6 @@ public final class CatCompanionRenderer extends HumanoidMobRenderer<CatCompanion
     }
 
     @Override
-    public HumanoidRenderState createRenderState() {
-        return new HumanoidRenderState();
-    }
-
-    @Override
     public Identifier getTextureLocation(HumanoidRenderState state) {
         return TEXTURE;
     }
