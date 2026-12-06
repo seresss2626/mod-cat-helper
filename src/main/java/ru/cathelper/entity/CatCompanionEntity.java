@@ -10,6 +10,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 
@@ -95,6 +97,17 @@ public final class CatCompanionEntity extends PathfinderMob {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.level().isClientSide) return InteractionResult.SUCCESS;
+        if (player.isShiftKeyDown()) {
+            this.rewardFriendship(5);
+            return InteractionResult.CONSUME;
+        }
+        this.setCommand("follow".equals(this.command) ? "stay" : "follow");
+        return InteractionResult.CONSUME;
     }
 
     @Override
