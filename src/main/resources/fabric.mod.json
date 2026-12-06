@@ -4,9 +4,23 @@
   "version": "${version}",
   "name": "CatHelper",
   "description": "A humanoid black cat companion for Minecraft.",
-  "authors": ["CatHelper Team"],
+  "authors": [
+    "CatHelper Team"
+  ],
   "license": "MIT",
   "environment": "*",
-  "entrypoints": { "main": ["ru.cathelper.CatHelper"] },
-  "depends": { "fabricloader": ">=0.18.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": {
+    "main": [
+      "ru.cathelper.CatHelper"
+    ],
+    "client": [
+      "ru.cathelper.client.CatHelperClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }
