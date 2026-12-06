@@ -1,5 +1,6 @@
 package ru.cathelper.entity;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Mob;
@@ -13,8 +14,21 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 
 import java.util.EnumSet;
 
-/** First playable server-side companion entity. */
+/**
+ * Persistent first playable CatHelper companion.
+ * All companion state is stored in the entity's world save; no network service is used.
+ */
 public final class CatCompanionEntity extends PathfinderMob {
+    private static final String DEFAULT_NAME = "Котик";
+    private String companionName = DEFAULT_NAME;
+    private String personality = "curious";
+    private int friendship = 0;
+    private int hunger = 100;
+    private int experience = 0;
+    private int level = 1;
+    private String command = "follow";
+    private int idleTicks = 0;
+
     public CatCompanionEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
@@ -28,6 +42,46 @@ public final class CatCompanionEntity extends PathfinderMob {
                 .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
+    public String getCompanionName() { return companionName; }
+    public String getPersonality() { return personality; }
+    public int getFriendship() { return friendship; }
+    public int getHunger() { return hunger; }
+    public int getCompanionLevel() { return level; }
+    public String getCommand() { return command; }
+
+    public void setCompanionName(String name) {
+        if (name != null && !name.isBlank()) {
+            this.companionName = name.substring(0, Math.min(32, name.length()));
+            this.setCustomName(net.minecraft.network.chat.Component.literal(this.companionName));
+            this.setCustomNameVisible(true);
+        }
+    }
+
+    public void setPersonality(String personality) {
+        if (personality != null && switch (personality) {
+            case "friendly", "curious", "cautious", "brave", "independent", "playful" -> true;
+            default -> false;
+        }) this.personality = personality;
+    }
+
+    public void setCommand(String command) {
+        if (command == null) return;
+        switch (command) {
+            case "follow" -> { this.command = command; }
+            case "stay" -> { this.command = command; this.getNavigation().stop(); }
+            default -> { }
+        }
+    }
+
+    public void rewardFriendship(int amount) {
+        this.friendship = Math.max(0, Math.min(1000, this.friendship + amount));
+        this.experience = Math.max(0, this.experience + Math.max(0, amount));
+        while (this.experience >= this.level * 100 && this.level < 100) {
+            this.experience -= this.level * 100;
+            this.level++;
+        }
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -37,6 +91,39 @@ public final class CatCompanionEntity extends PathfinderMob {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!this.level().isClientSide && ++this.idleTicks >= 1200) {
+            this.idleTicks = 0;
+            if (this.hunger > 0) this.hunger--;
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("CatHelperName", this.companionName);
+        tag.putString("CatHelperPersonality", this.personality);
+        tag.putInt("CatHelperFriendship", this.friendship);
+        tag.putInt("CatHelperHunger", this.hunger);
+        tag.putInt("CatHelperExperience", this.experience);
+        tag.putInt("CatHelperLevel", this.level);
+        tag.putString("CatHelperCommand", this.command);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("CatHelperName")) this.setCompanionName(tag.getString("CatHelperName"));
+        if (tag.contains("CatHelperPersonality")) this.setPersonality(tag.getString("CatHelperPersonality"));
+        this.friendship = Math.max(0, Math.min(1000, tag.getInt("CatHelperFriendship")));
+        this.hunger = Math.max(0, Math.min(100, tag.getInt("CatHelperHunger")));
+        this.experience = Math.max(0, tag.getInt("CatHelperExperience"));
+        this.level = Math.max(1, Math.min(100, tag.getInt("CatHelperLevel")));
+        if (tag.contains("CatHelperCommand")) this.setCommand(tag.getString("CatHelperCommand"));
     }
 
     private static final class FollowNearbyPlayerGoal extends Goal {
@@ -53,25 +140,21 @@ public final class CatCompanionEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (this.companion.isPassenger()) {
-                return false;
-            }
+            if (this.companion.isPassenger() || !"follow".equals(this.companion.command)) return false;
             this.target = this.companion.level().getNearestPlayer(this.companion, 12.0D);
             return this.target != null && this.companion.distanceToSqr(this.target) > 6.25D;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.target != null
-                    && this.target.isAlive()
+            return "follow".equals(this.companion.command)
+                    && this.target != null && this.target.isAlive()
                     && this.companion.distanceToSqr(this.target) > 4.0D
                     && this.companion.distanceToSqr(this.target) < 400.0D;
         }
 
         @Override
-        public void start() {
-            this.repathDelay = 0;
-        }
+        public void start() { this.repathDelay = 0; }
 
         @Override
         public void stop() {
