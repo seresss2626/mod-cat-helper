@@ -2,6 +2,7 @@ package ru.cathelper;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -16,7 +17,7 @@ public final class CatHelper implements ModInitializer {
     public static final String MOD_ID = "cathelper";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier CAT_COMPANION_ID = Identifier.fromNamespaceAndPath(MOD_ID, "cat_companion");
-    public static final EntityType<CatCompanionEntity> CAT_COMPANION = BuiltInRegistries.ENTITY_TYPE.register(
+    public static final EntityType<CatCompanionEntity> CAT_COMPANION = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             CAT_COMPANION_ID,
             EntityType.Builder.of(CatCompanionEntity::new, MobCategory.CREATURE)
                     .sized(0.65F, 1.8F)
