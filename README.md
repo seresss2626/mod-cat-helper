@@ -1,15 +1,28 @@
 # CatHelper — Minecraft 1.21.11 (Fabric)
 
-Repository bootstrap for the CatHelper companion mod.
+Локальный компаньон для Minecraft Java Edition 1.21.11. После установки мод не требует интернет-соединения, облачных сервисов или внешнего AI.
 
-## Target
+## Требования
 - Minecraft Java Edition 1.21.11
-- Fabric Loader / Fabric API
+- Fabric Loader и Fabric API для 1.21.11
 - Java 21
-- Offline gameplay after installation
 
-## Build
-Use the included Gradle wrapper (once generated) or run `gradle build` with Gradle installed. The distributable mod JAR is produced under `build/libs/`.
+## Текущая реализация
+- Сущность-компаньон `cathelper:cat_companion`, которая следует за ближайшим игроком.
+- ПКМ переключает команды «следовать» и «стоять».
+- Shift+ПКМ повышает уровень дружбы.
+- Имя, характер, дружба, голод, опыт, уровень и команда сохраняются в данных мира.
+- В исходниках есть локальная русская библиотека реплик по 24 темам.
 
-## Status
-This repository is being initialized. The complete feature specification is tracked in `docs/SPECIFICATION.md`. A successful source build does not by itself mean every planned gameplay feature is implemented; see `docs/STATUS.md`.
+Временное ограничение: модель сущности пока не является финальной моделью чёрного гуманоидного кота. Рендерер использует временную модель игрока. Система GUI, коробка-знакомство, задачи, инвентарь, прокачка, страхи, анимации и звуки ещё разрабатываются.
+
+## Сборка
+В GitHub Actions настроен workflow `Build CatHelper`. После успешного запуска он публикует артефакт с файлами:
+- `CatHelper-1.21.11.jar`
+- `CatHelper-1.21.11-source.zip`
+
+До успешной сборки и запуска в Minecraft не считать эти файлы проверенным релизом.
+
+## Документация
+- Полное целевое ТЗ: `docs/SPECIFICATION.md`
+- Реальное состояние проекта: `docs/STATUS.md`
