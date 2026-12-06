@@ -1,6 +1,7 @@
 package ru.cathelper.entity;
 
 import net.minecraft.nbt.CompoundTag;
+import ru.cathelper.ai.CompanionDialogue;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Mob;
@@ -48,6 +49,9 @@ public final class CatCompanionEntity extends PathfinderMob {
     public int getHunger() { return hunger; }
     public int getCompanionLevel() { return level; }
     public String getCommand() { return command; }
+    public String getAmbientDialogue() {
+        return CompanionDialogue.respond(CompanionDialogue.Topic.STATUS, this.companionName, this.personality);
+    }
 
     public void setCompanionName(String name) {
         if (name != null && !name.isBlank()) {
