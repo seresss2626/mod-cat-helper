@@ -1,6 +1,7 @@
 package ru.cathelper.entity;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import ru.cathelper.ai.CompanionDialogue;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -101,7 +102,7 @@ public final class CatCompanionEntity extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (this.level().isClientSide) return InteractionResult.SUCCESS;
+        if (this.level().isClientSide()) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
             this.rewardFriendship(5);
             return InteractionResult.CONSUME;
@@ -113,14 +114,14 @@ public final class CatCompanionEntity extends PathfinderMob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && ++this.idleTicks >= 1200) {
+        if (!this.level().isClientSide() && ++this.idleTicks >= 1200) {
             this.idleTicks = 0;
             if (this.hunger > 0) this.hunger--;
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("CatHelperName", this.companionName);
         tag.putString("CatHelperPersonality", this.personality);
@@ -132,15 +133,15 @@ public final class CatCompanionEntity extends PathfinderMob {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("CatHelperName")) this.setCompanionName(tag.getString("CatHelperName"));
-        if (tag.contains("CatHelperPersonality")) this.setPersonality(tag.getString("CatHelperPersonality"));
-        this.friendship = Math.max(0, Math.min(1000, tag.getInt("CatHelperFriendship")));
-        this.hunger = Math.max(0, Math.min(100, tag.getInt("CatHelperHunger")));
-        this.experience = Math.max(0, tag.getInt("CatHelperExperience"));
-        this.level = Math.max(1, Math.min(100, tag.getInt("CatHelperLevel")));
-        if (tag.contains("CatHelperCommand")) this.setCommand(tag.getString("CatHelperCommand"));
+        if (tag.contains("CatHelperName")) this.setCompanionName(tag.getStringOr("CatHelperName", DEFAULT_NAME));
+        if (tag.contains("CatHelperPersonality")) this.setPersonality(tag.getStringOr("CatHelperPersonality", "curious"));
+        this.friendship = Math.max(0, Math.min(1000, tag.getIntOr("CatHelperFriendship", 0)));
+        this.hunger = Math.max(0, Math.min(100, tag.getIntOr("CatHelperHunger", 100)));
+        this.experience = Math.max(0, tag.getIntOr("CatHelperExperience", 0));
+        this.level = Math.max(1, Math.min(100, tag.getIntOr("CatHelperLevel", 1)));
+        if (tag.contains("CatHelperCommand")) this.setCommand(tag.getStringOr("CatHelperCommand", "follow"));
     }
 
     private static final class FollowNearbyPlayerGoal extends Goal {
