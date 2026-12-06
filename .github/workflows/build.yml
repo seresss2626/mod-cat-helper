@@ -17,11 +17,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.0'
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 9.3.0
       - name: Build remapped mod JAR
-        run: gradle build
-      - name: Upload JAR
+        run: ./gradlew --no-daemon clean build
+      - name: Prepare release files
+        run: |
+          MOD_JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$MOD_JAR"
+          cp "$MOD_JAR" CatHelper-1.21.11.jar
+          zip -r CatHelper-1.21.11-source.zip . -x '.git/*' '.gradle/*' 'build/*' 'CatHelper-1.21.11-source.zip'
+          unzip -t CatHelper-1.21.11-source.zip
+          jar tf CatHelper-1.21.11.jar | grep -q 'fabric.mod.json'
+          jar tf CatHelper-1.21.11.jar | grep -q 'ru/cathelper/CatHelper.class'
+      - name: Upload release files
         uses: actions/upload-artifact@v4
         with:
-          name: CatHelper-1.21.11-build
-          path: build/libs/*.jar
+          name: CatHelper-1.21.11
+          path: |
+            CatHelper-1.21.11.jar
+            CatHelper-1.21.11-source.zip
           if-no-files-found: error
